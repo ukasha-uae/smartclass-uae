@@ -1,0 +1,24 @@
+{
+  "css.lint.unknownAtRules": "ignore",
+  "scss.lint.unknownAtRules": "ignore",
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "files.exclude": {
+    "**/.expo": true,
+    "**/.next": true,
+    "**/node_modules": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/.next": true,
+    "**/.expo": true,
+    "**/dist": true
+  },
+  "typescript.validate.enable": true,
+  "javascript.validate.enable": true,
+  "eslint.workingDirectories": [
+    "./apps/web",
+    "./apps/mobile",
+    "./packages"
+  ]
+}

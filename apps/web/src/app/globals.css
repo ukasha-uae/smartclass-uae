@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-inter: 'Inter', sans-serif;
+    --font-tajawal: 'Tajawal', sans-serif;
+  }
+
+  html[dir='rtl'] {
+    font-family: var(--font-tajawal);
+  }
+
+  html[dir='ltr'] {
+    font-family: var(--font-inter);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
