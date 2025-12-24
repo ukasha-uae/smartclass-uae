@@ -1,12 +1,17 @@
 import { Subject, CurriculumType, GradeLevel } from '@smartclass-uae/types';
 
-export interface QuizQuestion {
+export type QuestionType = 
+  | 'multiple-choice' 
+  | 'true-false' 
+  | 'number-input' 
+  | 'fill-blank'
+  | 'multiple-select';
+
+export interface BaseQuestion {
   id: string;
+  type: QuestionType;
   question: string;
   questionAr?: string;
-  options: string[];
-  optionsAr?: string[];
-  correctAnswer: number;
   explanation: string;
   explanationAr?: string;
   difficulty: 'easy' | 'medium' | 'hard';
@@ -18,10 +23,73 @@ export interface QuizQuestion {
   topic: string;
 }
 
+export interface MultipleChoiceQuestion extends BaseQuestion {
+  type: 'multiple-choice';
+  options: string[];
+  optionsAr?: string[];
+  correctAnswer: number;
+}
+
+export interface TrueFalseQuestion extends BaseQuestion {
+  type: 'true-false';
+  correctAnswer: boolean;
+}
+
+export interface NumberInputQuestion extends BaseQuestion {
+  type: 'number-input';
+  correctAnswer: number;
+  acceptableRange?: number; // Allow answers within +/- this range
+  unit?: string; // e.g., "cm", "kg", "%"
+  unitAr?: string;
+}
+
+export interface FillBlankQuestion extends BaseQuestion {
+  type: 'fill-blank';
+  correctAnswers: string[]; // Multiple acceptable answers
+  caseSensitive?: boolean;
+}
+
+export interface MultipleSelectQuestion extends BaseQuestion {
+  type: 'multiple-select';
+  options: string[];
+  optionsAr?: string[];
+  correctAnswers: number[]; // Array of correct option indices
+}
+
+export type QuizQuestion = 
+  | MultipleChoiceQuestion 
+  | TrueFalseQuestion 
+  | NumberInputQuestion 
+  | FillBlankQuestion
+  | MultipleSelectQuestion;
+
+// Legacy support - convert old questions to new format
+export function isLegacyQuestion(q: any): q is { correctAnswer: number } {
+  return typeof q.correctAnswer === 'number' && !q.type;
+}
+
+export function convertLegacyQuestion(q: any): MultipleChoiceQuestion {
+  return {
+    ...q,
+    type: 'multiple-choice' as const,
+  };
+}
+
+// Type guard to check if question is multiple choice
+export function isMultipleChoice(q: QuizQuestion): q is MultipleChoiceQuestion {
+  return q.type === 'multiple-choice';
+}
+
+// Type guard to check if question has options
+export function hasOptions(q: QuizQuestion): q is MultipleChoiceQuestion | MultipleSelectQuestion {
+  return q.type === 'multiple-choice' || q.type === 'multiple-select';
+}
+
 // Grade 8 MoE Mathematics Questions
 export const GRADE_8_MATH_QUESTIONS: QuizQuestion[] = [
   {
     id: 'moe_g8_math_001',
+    type: 'multiple-choice',
     question: 'What is the value of 3² + 4²?',
     questionAr: 'ما هي قيمة ٣² + ٤²؟',
     options: ['12', '25', '49', '16'],
@@ -362,9 +430,219 @@ export const GRADE_8_MATH_QUESTIONS: QuizQuestion[] = [
   },
 ];
 
+// NEW DIVERSE QUESTION TYPES - True/False, Number Input, Fill Blank, Multiple Select
+export const DIVERSE_MATH_QUESTIONS: QuizQuestion[] = [
+  // True/False Questions
+  {
+    id: 'moe_g8_math_tf_001',
+    type: 'true-false',
+    question: 'A prime number has exactly two factors.',
+    questionAr: 'العدد الأولي له عاملان بالضبط.',
+    correctAnswer: true,
+    explanation: 'True. A prime number is divisible only by 1 and itself.',
+    explanationAr: 'صحيح. العدد الأولي يقبل القسمة على ١ ونفسه فقط.',
+    difficulty: 'easy',
+    timeLimit: 10,
+    points: 80,
+    subject: Subject.MATHEMATICS,
+    curriculum: CurriculumType.MOE,
+    grade: GradeLevel.MOE_8,
+    topic: 'Number Theory',
+  },
+  {
+    id: 'moe_g8_math_tf_002',
+    type: 'true-false',
+    question: 'The sum of angles in any triangle is always 360 degrees.',
+    questionAr: 'مجموع زوايا المثلث دائماً ٣٦٠ درجة.',
+    correctAnswer: false,
+    explanation: 'False. The sum of angles in a triangle is always 180 degrees.',
+    explanationAr: 'خطأ. مجموع زوايا المثلث دائماً ١٨٠ درجة.',
+    difficulty: 'easy',
+    timeLimit: 10,
+    points: 80,
+    subject: Subject.MATHEMATICS,
+    curriculum: CurriculumType.MOE,
+    grade: GradeLevel.MOE_8,
+    topic: 'Geometry',
+  },
+  {
+    id: 'moe_g8_math_tf_003',
+    type: 'true-false',
+    question: 'Zero is neither positive nor negative.',
+    questionAr: 'الصفر ليس موجباً ولا سالباً.',
+    correctAnswer: true,
+    explanation: 'True. Zero is neutral and belongs to neither category.',
+    explanationAr: 'صحيح. الصفر محايد ولا ينتمي لأي فئة.',
+    difficulty: 'easy',
+    timeLimit: 10,
+    points: 80,
+    subject: Subject.MATHEMATICS,
+    curriculum: CurriculumType.MOE,
+    grade: GradeLevel.MOE_8,
+    topic: 'Number Theory',
+  },
+
+  // Number Input Questions
+  {
+    id: 'moe_g8_math_num_001',
+    type: 'number-input',
+    question: 'Calculate: 7 × 8 + 12',
+    questionAr: 'احسب: ٧ × ٨ + ١٢',
+    correctAnswer: 68,
+    explanation: '7 × 8 = 56, then 56 + 12 = 68',
+    explanationAr: '٧ × ٨ = ٥٦، ثم ٥٦ + ١٢ = ٦٨',
+    difficulty: 'easy',
+    timeLimit: 15,
+    points: 100,
+    subject: Subject.MATHEMATICS,
+    curriculum: CurriculumType.MOE,
+    grade: GradeLevel.MOE_8,
+    topic: 'Arithmetic',
+  },
+  {
+    id: 'moe_g8_math_num_002',
+    type: 'number-input',
+    question: 'If a rectangle has length 12 cm and width 5 cm, what is its area in cm²?',
+    questionAr: 'إذا كان طول مستطيل ١٢ سم وعرضه ٥ سم، فما مساحته بالسم²؟',
+    correctAnswer: 60,
+    unit: 'cm²',
+    unitAr: 'سم²',
+    explanation: 'Area = length × width = 12 × 5 = 60 cm²',
+    explanationAr: 'المساحة = الطول × العرض = ١٢ × ٥ = ٦٠ سم²',
+    difficulty: 'easy',
+    timeLimit: 20,
+    points: 100,
+    subject: Subject.MATHEMATICS,
+    curriculum: CurriculumType.MOE,
+    grade: GradeLevel.MOE_8,
+    topic: 'Geometry',
+  },
+  {
+    id: 'moe_g8_math_num_003',
+    type: 'number-input',
+    question: 'Solve: 3x = 21. What is x?',
+    questionAr: 'احل: ٣س = ٢١. ما قيمة س؟',
+    correctAnswer: 7,
+    explanation: 'Divide both sides by 3: x = 21 ÷ 3 = 7',
+    explanationAr: 'اقسم الطرفين على ٣: س = ٢١ ÷ ٣ = ٧',
+    difficulty: 'easy',
+    timeLimit: 15,
+    points: 100,
+    subject: Subject.MATHEMATICS,
+    curriculum: CurriculumType.MOE,
+    grade: GradeLevel.MOE_8,
+    topic: 'Linear Equations',
+  },
+  {
+    id: 'moe_g8_math_num_004',
+    type: 'number-input',
+    question: 'What is 25% of 80?',
+    questionAr: 'ما هي ٢٥٪ من ٨٠؟',
+    correctAnswer: 20,
+    explanation: '25% of 80 = (25/100) × 80 = 0.25 × 80 = 20',
+    explanationAr: '٢٥٪ من ٨٠ = (٢٥/١٠٠) × ٨٠ = ٠.٢٥ × ٨٠ = ٢٠',
+    difficulty: 'easy',
+    timeLimit: 15,
+    points: 100,
+    subject: Subject.MATHEMATICS,
+    curriculum: CurriculumType.MOE,
+    grade: GradeLevel.MOE_8,
+    topic: 'Percentages',
+  },
+
+  // Fill in the Blank Questions
+  {
+    id: 'moe_g8_math_fill_001',
+    type: 'fill-blank',
+    question: 'A quadrilateral with all sides equal and all angles 90° is called a _____.',
+    questionAr: 'الشكل الرباعي الذي له جميع أضلاعه متساوية وجميع زواياه ٩٠° يسمى _____.',
+    correctAnswers: ['square', 'Square', 'SQUARE'],
+    caseSensitive: false,
+    explanation: 'A square has all sides equal and all angles are right angles (90°).',
+    explanationAr: 'المربع له جميع أضلاعه متساوية وجميع زواياه قائمة (٩٠°).',
+    difficulty: 'easy',
+    timeLimit: 15,
+    points: 100,
+    subject: Subject.MATHEMATICS,
+    curriculum: CurriculumType.MOE,
+    grade: GradeLevel.MOE_8,
+    topic: 'Geometry',
+  },
+  {
+    id: 'moe_g8_math_fill_002',
+    type: 'fill-blank',
+    question: 'The result of division is called the _____.',
+    questionAr: 'نتيجة القسمة تسمى _____.',
+    correctAnswers: ['quotient', 'Quotient', 'QUOTIENT'],
+    caseSensitive: false,
+    explanation: 'In division, the answer is called the quotient.',
+    explanationAr: 'في القسمة، الإجابة تسمى الحاصل.',
+    difficulty: 'easy',
+    timeLimit: 12,
+    points: 80,
+    subject: Subject.MATHEMATICS,
+    curriculum: CurriculumType.MOE,
+    grade: GradeLevel.MOE_8,
+    topic: 'Arithmetic',
+  },
+
+  // Multiple Select Questions
+  {
+    id: 'moe_g8_math_ms_001',
+    type: 'multiple-select',
+    question: 'Which of the following numbers are prime? (Select all that apply)',
+    questionAr: 'أي من الأعداد التالية أولية؟ (اختر جميع ما ينطبق)',
+    options: ['2', '4', '7', '9', '11'],
+    optionsAr: ['٢', '٤', '٧', '٩', '١١'],
+    correctAnswers: [0, 2, 4], // 2, 7, 11
+    explanation: 'Prime numbers: 2, 7, and 11. (4 = 2×2, 9 = 3×3)',
+    explanationAr: 'الأعداد الأولية: ٢، ٧، ١١. (٤ = ٢×٢، ٩ = ٣×٣)',
+    difficulty: 'medium',
+    timeLimit: 25,
+    points: 150,
+    subject: Subject.MATHEMATICS,
+    curriculum: CurriculumType.MOE,
+    grade: GradeLevel.MOE_8,
+    topic: 'Number Theory',
+  },
+  {
+    id: 'moe_g8_math_ms_002',
+    type: 'multiple-select',
+    question: 'Which of these are properties of a rectangle? (Select all that apply)',
+    questionAr: 'أي من هذه خصائص المستطيل؟ (اختر جميع ما ينطبق)',
+    options: [
+      'Opposite sides are equal',
+      'All sides are equal',
+      'All angles are 90°',
+      'Diagonals are equal',
+    ],
+    optionsAr: [
+      'الأضلاع المتقابلة متساوية',
+      'جميع الأضلاع متساوية',
+      'جميع الزوايا ٩٠°',
+      'الأقطار متساوية',
+    ],
+    correctAnswers: [0, 2, 3], // Opposite sides equal, all angles 90°, diagonals equal
+    explanation: 'Rectangles have opposite sides equal, all 90° angles, and equal diagonals. All sides equal only in squares.',
+    explanationAr: 'المستطيلات لها أضلاع متقابلة متساوية، جميع الزوايا ٩٠°، وأقطار متساوية. جميع الأضلاع متساوية في المربع فقط.',
+    difficulty: 'medium',
+    timeLimit: 30,
+    points: 150,
+    subject: Subject.MATHEMATICS,
+    curriculum: CurriculumType.MOE,
+    grade: GradeLevel.MOE_8,
+    topic: 'Geometry',
+  },
+];
+
+// Combined question pool with all types
+export const ALL_MATH_QUESTIONS = [...GRADE_8_MATH_QUESTIONS.map(q => 
+  isLegacyQuestion(q) ? convertLegacyQuestion(q) : q
+), ...DIVERSE_MATH_QUESTIONS];
+
 // Helper function to get random questions
 export const getRandomQuestions = (count: number = 10): QuizQuestion[] => {
-  const shuffled = [...GRADE_8_MATH_QUESTIONS].sort(() => Math.random() - 0.5);
+  const shuffled = [...ALL_MATH_QUESTIONS].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, count);
 };
 
@@ -384,4 +662,44 @@ export const getMixedQuestions = (easy: number = 4, medium: number = 4, hard: nu
   const hardQuestions = getQuestionsByDifficulty('hard', hard);
   
   return [...easyQuestions, ...mediumQuestions, ...hardQuestions].sort(() => Math.random() - 0.5);
+};
+
+// Helper function to check if answer is correct
+export const checkAnswer = (question: QuizQuestion, userAnswer: any): boolean => {
+  switch (question.type) {
+    case 'multiple-choice':
+      return userAnswer === question.correctAnswer;
+    
+    case 'true-false':
+      return userAnswer === question.correctAnswer;
+    
+    case 'number-input':
+      if (question.acceptableRange) {
+        const diff = Math.abs(userAnswer - question.correctAnswer);
+        return diff <= question.acceptableRange;
+      }
+      return userAnswer === question.correctAnswer;
+    
+    case 'fill-blank':
+      if (!question.caseSensitive) {
+        return question.correctAnswers.some(
+          answer => answer.toLowerCase() === String(userAnswer).toLowerCase()
+        );
+      }
+      return question.correctAnswers.includes(String(userAnswer));
+    
+    case 'multiple-select':
+      if (!Array.isArray(userAnswer)) return false;
+      if (userAnswer.length !== question.correctAnswers.length) return false;
+      const sortedUser = [...userAnswer].sort();
+      const sortedCorrect = [...question.correctAnswers].sort();
+      return sortedUser.every((val, idx) => val === sortedCorrect[idx]);
+    
+    default:
+      // Legacy support
+      if (isLegacyQuestion(question)) {
+        return userAnswer === question.correctAnswer;
+      }
+      return false;
+  }
 };

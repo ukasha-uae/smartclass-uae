@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { getRandomQuestions, type QuizQuestion } from '@smartclass-uae/types/questions';
+import { getRandomQuestions, checkAnswer, isMultipleChoice, hasOptions, type QuizQuestion } from '@smartclass-uae/types/questions';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
+import { useWallet } from '@/hooks/useWallet';
+import QuestionRenderer from '@/components/arena/QuestionRenderer';
 
 type GameState = 'matchmaking' | 'ready' | 'playing' | 'finished';
 
@@ -18,7 +20,9 @@ interface Player {
 export default function QuickMatchPage() {
   const router = useRouter();
   const { playSound, toggleMute, setMuted } = useSoundEffects();
+  const { addCoins } = useWallet();
   const [isMuted, setIsMuted] = useState(false);
+  const [coinsAwarded, setCoinsAwarded] = useState(0);
   const [gameState, setGameState] = useState<GameState>('matchmaking');
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -77,11 +81,11 @@ export default function QuickMatchPage() {
     }
   }, [timeLeft, gameState, showResult, playSound]);
 
-  const handleAnswerSubmit = (answerIndex: number | null) => {
+  const handleAnswerSubmit = (answer: any) => {
     if (showResult) return;
     
     const currentQuestion = questions[currentQuestionIndex];
-    const isCorrect = answerIndex === currentQuestion.correctAnswer;
+    const isCorrect = checkAnswer(currentQuestion, answer);
     
     // Play sound effect
     if (isCorrect) {
@@ -90,7 +94,7 @@ export default function QuickMatchPage() {
       playSound('wrong', 0.4);
     }
     
-    setSelectedAnswer(answerIndex);
+    setSelectedAnswer(answer);
     setShowResult(true);
     
     // Update player score
@@ -126,6 +130,15 @@ export default function QuickMatchPage() {
         // Play victory or defeat sound
         const playerWon = player.score > opponent.score;
         playSound(playerWon ? 'victory' : 'defeat', 0.5);
+        
+        // Award coins if player won
+        if (playerWon) {
+          const baseCoins = 20;
+          const accuracyBonus = player.correctAnswers >= 8 ? 15 : player.correctAnswers >= 6 ? 10 : 0;
+          const totalCoins = baseCoins + accuracyBonus;
+          setCoinsAwarded(totalCoins);
+          addCoins(totalCoins, 'Won Quick Match', 'فاز في مباراة سريعة');
+        }
       }
     }, 2000);
   };
@@ -256,6 +269,19 @@ export default function QuickMatchPage() {
               </div>
             </div>
           </div>
+
+          {/* Coin Reward (if won) */}
+          {playerWon && coinsAwarded > 0 && (
+            <div className="bg-gradient-to-r from-yellow-400 to-orange-500 p-4 sm:p-6 rounded-xl mb-6 sm:mb-8 text-center animate-bounce">
+              <div className="text-4xl sm:text-5xl mb-2">💰</div>
+              <div className="text-2xl sm:text-3xl font-bold text-white mb-1">
+                +{coinsAwarded.toLocaleString('en-US')} Coins
+              </div>
+              <div className="text-xl sm:text-2xl font-bold text-yellow-100" dir="rtl">
+                +{coinsAwarded.toLocaleString('ar-AE')} عملة
+              </div>
+            </div>
+          )}
 
           {/* Stats */}
           <div className="bg-gray-50 p-4 sm:p-6 rounded-xl mb-6 sm:mb-8">
@@ -393,51 +419,18 @@ export default function QuickMatchPage() {
             <div className="inline-block bg-blue-100 text-blue-800 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold mb-3 sm:mb-4">
               {currentQuestion.difficulty.toUpperCase()} • {currentQuestion.points} points
             </div>
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-3 sm:mb-4">
-              {currentQuestion.question}
-            </h2>
-            {currentQuestion.questionAr && (
-              <p className="text-lg sm:text-xl lg:text-2xl text-gray-700" dir="rtl">
-                {currentQuestion.questionAr}
-              </p>
-            )}
           </div>
 
-          {/* Answer Options */}
-          <div className="grid grid-cols-1 gap-3 sm:gap-4">
-            {currentQuestion.options.map((option, index) => {
-              const isSelected = selectedAnswer === index;
-              const isCorrect = index === currentQuestion.correctAnswer;
-              const showCorrect = showResult && isCorrect;
-              const showWrong = showResult && isSelected && !isCorrect;
-
-              return (
-                <button
-                  key={`${currentQuestionIndex}-${index}`}
-                  onClick={() => !showResult && handleAnswerSubmit(index)}
-                  disabled={showResult}
-                  className={`p-4 sm:p-5 lg:p-6 rounded-xl sm:rounded-2xl text-left text-base sm:text-lg lg:text-xl font-semibold transition-all transform ${
-                    showCorrect
-                      ? 'bg-green-500 text-white scale-105 shadow-lg'
-                      : showWrong
-                      ? 'bg-red-500 text-white'
-                      : isSelected
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-gray-100 hover:bg-gray-200 text-gray-900'
-                  } ${!showResult ? 'hover:scale-105 cursor-pointer active:scale-95' : 'cursor-not-allowed'}`}
-                >
-                  <div className="flex items-center gap-3 sm:gap-4">
-                    <span className="text-lg sm:text-xl lg:text-2xl font-bold flex-shrink-0">
-                      {String.fromCharCode(65 + index)}
-                    </span>
-                    <span className="flex-1 break-words">{option}</span>
-                    {showCorrect && <span className="ml-auto flex-shrink-0 text-xl sm:text-2xl">✓</span>}
-                    {showWrong && <span className="ml-auto flex-shrink-0 text-xl sm:text-2xl">✗</span>}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+          {/* Question Renderer */}
+          <QuestionRenderer
+            question={currentQuestion}
+            onAnswer={handleAnswerSubmit}
+            selectedAnswer={selectedAnswer}
+            showResult={showResult}
+            isCorrect={checkAnswer(currentQuestion, selectedAnswer)}
+            disabled={showResult}
+            language="en"
+          />
 
           {/* Explanation */}
           {showResult && (

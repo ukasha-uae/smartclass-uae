@@ -11,6 +11,7 @@ export type SoundEffect =
   | 'defeat'
   | 'achievement'
   | 'countdown'
+  | 'start'
   | 'match_found'
   | 'level_up'
   | 'coin';
@@ -48,6 +49,11 @@ const soundFrequencies: Record<SoundEffect, { frequency: number; duration: numbe
   ],
   countdown: [
     { frequency: 880, duration: 0.1 },
+  ],
+  start: [
+    { frequency: 523.25, duration: 0.1 },
+    { frequency: 659.25, duration: 0.1 },
+    { frequency: 783.99, duration: 0.2 },
   ],
   match_found: [
     { frequency: 440, duration: 0.1 },
@@ -87,6 +93,13 @@ export function useSoundEffects() {
 
     const audioContext = audioContextRef.current;
     const sounds = soundFrequencies[effect];
+    
+    // Safety check - if sound effect not found, return early
+    if (!sounds || !Array.isArray(sounds)) {
+      console.warn(`Sound effect "${effect}" not found`);
+      return;
+    }
+    
     let currentTime = audioContext.currentTime;
 
     sounds.forEach((sound) => {

@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { Inter, Tajawal } from 'next/font/google';
 import './globals.css';
+import CoinDisplay from '@/components/CoinDisplay';
 
 const inter = Inter({ 
   subsets: ['latin'],
@@ -41,7 +42,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${tajawal.variable}`}>
-      <body className="font-english antialiased">{children}</body>
+      <body className="font-english antialiased">
+        <CoinDisplay />
+        {children}
+      </body>
     </html>
   );
 }

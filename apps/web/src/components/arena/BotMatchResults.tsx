@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useWallet } from '@/hooks/useWallet';
 
 interface Player {
   id: string;
@@ -40,10 +41,29 @@ export default function BotMatchResults({
   playSound,
 }: BotMatchResultsProps) {
   const router = useRouter();
+  const { addCoins } = useWallet();
+  const [coinsAwarded, setCoinsAwarded] = useState(0);
   const playerWon = player.score > bot.score;
   const isDraw = player.score === bot.score;
   const accuracy = Math.round((player.correctAnswers / totalQuestions) * 100);
   const scoreDifference = Math.abs(player.score - bot.score);
+
+  // Award coins on first render
+  useEffect(() => {
+    if (playerWon) {
+      const baseReward = 10;
+      const difficultyBonus = botDifficulty === 'hard' ? 15 : botDifficulty === 'medium' ? 10 : 5;
+      const accuracyBonus = accuracy >= 90 ? 10 : accuracy >= 70 ? 5 : 0;
+      const totalCoins = baseReward + difficultyBonus + accuracyBonus;
+      
+      addCoins(
+        totalCoins,
+        `Won vs ${bot.name} (${botDifficulty})`,
+        `فاز ضد ${bot.name} (${botDifficulty === 'hard' ? 'صعب' : botDifficulty === 'medium' ? 'متوسط' : 'سهل'})`
+      );
+      setCoinsAwarded(totalCoins);
+    }
+  }, []); // Only run once
 
   // Determine performance level
   const getPerformanceRating = () => {
@@ -121,6 +141,18 @@ export default function BotMatchResults({
           <p className="text-2xl sm:text-3xl text-gray-700 mb-2" dir="rtl">
             {playerWon ? 'انتصار!' : isDraw ? 'تعادل!' : 'محاولة جيدة!'}
           </p>
+          
+          {/* Coin Reward */}
+          {playerWon && coinsAwarded > 0 && (
+            <div className="inline-flex items-center gap-2 bg-yellow-500/20 backdrop-blur-sm rounded-full px-4 py-2 border-2 border-yellow-500 mb-3 animate-bounce">
+              <span className="text-2xl">💰</span>
+              <div>
+                <div className="text-yellow-900 font-bold text-lg">+{coinsAwarded.toLocaleString('ar-AE')} عملة</div>
+                <div className="text-yellow-800 text-xs">+{coinsAwarded.toLocaleString('en-US')} Coins Earned</div>
+              </div>
+            </div>
+          )}
+          
           <p className="text-sm sm:text-base lg:text-lg text-gray-600 px-2">
             {playerWon
               ? `You defeated ${bot.name}!`

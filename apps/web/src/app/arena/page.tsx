@@ -34,16 +34,15 @@ const GAME_MODES = [
     id: 'team-battle',
     title: 'Team Battle',
     titleAr: 'معركة الفرق',
-    description: '4v4 collaborative challenge',
-    descriptionAr: 'تحدي تعاوني ٤ضد٤',
-    icon: '🏆',
-    players: '8 Players',
-    duration: '5 minutes',
-    questions: '20 questions',
-    points: '150 pts/question',
-    color: 'from-purple-500 to-purple-600',
-    available: false,
-    premium: true,
+    description: 'Live 1v1 matches with real players',
+    descriptionAr: 'مباريات ١ضد١ مباشرة مع لاعبين حقيقيين',
+    icon: '⚔️',
+    players: '2 Players',
+    duration: '2 minutes',
+    questions: '10 questions',
+    points: '100 pts/question',
+    color: 'from-purple-500 to-pink-600',
+    available: true,
   },
   {
     id: 'tournament',
@@ -57,8 +56,8 @@ const GAME_MODES = [
     questions: '25 questions',
     points: '200 pts/question',
     color: 'from-yellow-500 to-yellow-600',
-    available: false,
-    premium: true,
+    available: true,
+    premium: false,
   },
   {
     id: 'daily-challenge',
@@ -84,11 +83,20 @@ export default function ArenaPage() {
       <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-blue-300/20 via-purple-300/20 to-pink-300/20 rounded-full blur-3xl -z-10" />
       
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
-        {/* Back Button */}
-        <Link href="/" className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-6 sm:mb-8 group transition-all">
-          <span className="text-2xl group-hover:-translate-x-1 transition-transform">←</span>
-          <span className="font-semibold">Back to Home</span>
-        </Link>
+        {/* Back Button and Settings */}
+        <div className="flex items-center justify-between mb-6 sm:mb-8">
+          <Link href="/" className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-900 group transition-all">
+            <span className="text-2xl group-hover:-translate-x-1 transition-transform">←</span>
+            <span className="font-semibold">Back to Home</span>
+          </Link>
+          <Link 
+            href="/settings" 
+            className="inline-flex items-center gap-2 bg-white/80 hover:bg-white backdrop-blur-sm px-4 py-2 rounded-xl border border-slate-200 hover:border-slate-300 transition-all group"
+          >
+            <span className="text-xl group-hover:rotate-90 transition-transform">⚙️</span>
+            <span className="font-semibold text-slate-700">Settings</span>
+          </Link>
+        </div>
 
         {/* Premium Header */}
         <div className="text-center mb-8 sm:mb-12 lg:mb-16">
@@ -273,6 +281,43 @@ export default function ArenaPage() {
               </div>
             ))}
           </div>
+          
+          {/* View Full Leaderboard Link */}
+          <Link 
+            href="/arena/leaderboard"
+            className="mt-6 inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition-all mx-auto block w-fit"
+          >
+            <span>View Full Leaderboard</span>
+            <span className="text-xl">→</span>
+          </Link>
+        </div>
+
+        {/* Quick Links Section */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-12">
+          <Link 
+            href="/wallet"
+            className="bg-gradient-to-br from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white p-6 rounded-2xl text-center transition-all hover:scale-105"
+          >
+            <div className="text-4xl mb-2">💰</div>
+            <div className="font-bold">Wallet</div>
+            <div className="text-sm opacity-90" dir="rtl">المحفظة</div>
+          </Link>
+          <Link 
+            href="/settings"
+            className="bg-gradient-to-br from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white p-6 rounded-2xl text-center transition-all hover:scale-105"
+          >
+            <div className="text-4xl mb-2">⚙️</div>
+            <div className="font-bold">Settings</div>
+            <div className="text-sm opacity-90" dir="rtl">الإعدادات</div>
+          </Link>
+          <Link 
+            href="/arena/leaderboard"
+            className="bg-gradient-to-br from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-6 rounded-2xl text-center transition-all hover:scale-105"
+          >
+            <div className="text-4xl mb-2">🏆</div>
+            <div className="font-bold">Leaderboard</div>
+            <div className="text-sm opacity-90" dir="rtl">لوحة الصدارة</div>
+          </Link>
         </div>
       </div>
     </div>
