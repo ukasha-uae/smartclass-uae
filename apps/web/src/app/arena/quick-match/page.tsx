@@ -29,6 +29,7 @@ export default function QuickMatchPage() {
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [timeLeft, setTimeLeft] = useState(0);
   const [showResult, setShowResult] = useState(false);
+  const [language, setLanguage] = useState<'en' | 'ar'>('en');
   
   const [player, setPlayer] = useState<Player>({
     id: 'you',
@@ -361,6 +362,17 @@ export default function QuickMatchPage() {
           <span className="text-xl sm:text-2xl">{isMuted ? '🔇' : '🔊'}</span>
         </button>
 
+        {/* Language Toggle Button */}
+        <button
+          onClick={() => {
+            setLanguage(language === 'en' ? 'ar' : 'en');
+            playSound('click', 0.3);
+          }}
+          className="fixed top-16 right-3 sm:top-20 sm:right-4 z-50 bg-white hover:bg-gray-100 px-3 sm:px-4 py-2 sm:py-3 rounded-full shadow-xl transition-all font-bold text-sm sm:text-base"
+        >
+          {language === 'en' ? 'عربي' : 'EN'}
+        </button>
+
         <div className="max-w-5xl mx-auto">
           {/* Header - Player Scores */}
           <div className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-4 lg:p-6 mb-3 sm:mb-4 lg:mb-6 shadow-xl">
@@ -429,7 +441,7 @@ export default function QuickMatchPage() {
             showResult={showResult}
             isCorrect={checkAnswer(currentQuestion, selectedAnswer)}
             disabled={showResult}
-            language="en"
+            language={language}
           />
 
           {/* Explanation */}

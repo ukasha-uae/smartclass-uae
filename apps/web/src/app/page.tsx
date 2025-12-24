@@ -27,7 +27,7 @@ export default function HomePage() {
             منصة التعليم الذكية
           </h2>
           <p className="text-base sm:text-lg lg:text-xl text-slate-600 max-w-3xl mx-auto px-4 leading-relaxed">
-            Premium Multi-Curriculum Learning Platform for the Next Generation of UAE Leaders
+            Premium MOE Curriculum Learning Platform for the Next Generation of UAE Leaders
           </p>
         </div>
 
@@ -38,10 +38,10 @@ export default function HomePage() {
             <div className="relative">
               <div className="text-4xl sm:text-5xl mb-4 sm:mb-5 transform group-hover:scale-110 transition-transform duration-300">📚</div>
               <h3 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent mb-3">
-                Multi-Curriculum
+                MOE Curriculum
               </h3>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                MoE, UK, IB, and American curricula supported
+                Aligned with UAE Ministry of Education standards
               </p>
               <div className="mt-4 flex items-center text-blue-600 text-sm font-semibold">
                 Explore <span className="ml-2 group-hover:ml-3 transition-all">→</span>

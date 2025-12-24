@@ -18,7 +18,7 @@ const tajawal = Tajawal({
 });
 
 export const metadata: Metadata = {
-  title: 'SmartClass UAE - Multi-Curriculum Learning Platform',
+  title: 'SmartClass UAE - MOE Curriculum Learning Platform',
   description: 'Educational platform for UAE K-12 students supporting MoE, UK, IB, and American curricula',
   manifest: '/manifest.json',
   appleWebApp: {
